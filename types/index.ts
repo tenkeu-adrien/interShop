@@ -853,3 +853,299 @@ export interface HeroSlide {
   updatedAt: Date;
   createdBy: string; // ID de l'admin qui a créé le slide
 }
+
+// ============================================
+// E-BOOKS & VIDEO COURSES TYPES
+// ============================================
+
+export type DigitalProductType = 'ebook' | 'video-course';
+
+export type EbookFormat = 'pdf' | 'epub' | 'mobi';
+
+export type CourseLevel = 'beginner' | 'intermediate' | 'advanced' | 'all-levels';
+
+export interface CourseDuration {
+  hours: number;
+  minutes: number;
+}
+
+// E-book
+export interface Ebook {
+  id: string;
+  fournisseurId: string;
+  fournisseurName: string;
+  fournisseurVerified: boolean;
+  
+  // Infos générales
+  title: string;
+  subtitle?: string;
+  description: string;
+  coverImageUrl: string;
+  author: string; // Auteur du livre
+  
+  // Détails
+  category: string[]; // Ex: ['Business', 'Marketing']
+  language: string; // 'fr', 'en', etc.
+  pages: number;
+  publishDate: Date;
+  isbn?: string;
+  
+  // Formats disponibles
+  formats: EbookFormat[];
+  fileUrls: {
+    pdf?: string;
+    epub?: string;
+    mobi?: string;
+  };
+  fileSize: number; // En MB
+  
+  // Prix
+  priceUSD: number;
+  currency: SupportedCurrency;
+  
+  // Preview
+  previewUrl?: string; // Extrait PDF gratuit
+  previewPages?: number; // Nombre de pages preview
+  
+  // Stats
+  sales: number;
+  rating: number; // 0-5
+  reviewCount: number;
+  views: number;
+  
+  // État
+  isActive: boolean;
+  isFeatured: boolean;
+  
+  // Timestamps
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+// Formation vidéo
+export interface VideoCourse {
+  id: string;
+  fournisseurId: string;
+  fournisseurName: string;
+  fournisseurVerified: boolean;
+  
+  // Infos générales
+  title: string;
+  subtitle?: string;
+  description: string;
+  thumbnailUrl: string;
+  trailerUrl?: string; // Vidéo de présentation gratuite
+  
+  // Détails
+  category: string[]; // Ex: ['Programming', 'Web Development']
+  language: string;
+  level: CourseLevel;
+  
+  // Contenu
+  chaptersCount: number;
+  videosCount: number;
+  totalDuration: CourseDuration;
+  
+  // Chapitres (IDs only - full data in courseChapters collection)
+  chapterIds: string[];
+  
+  // Ressources
+  hasQuizzes: boolean;
+  hasCertificate: boolean;
+  hasDownloadableResources: boolean;
+  
+  // Prix
+  priceUSD: number;
+  currency: SupportedCurrency;
+  
+  // Ce que vous apprendrez
+  learningObjectives: string[];
+  requirements?: string[]; // Prérequis
+  targetAudience?: string[];
+  
+  // Stats
+  enrolledStudents: number;
+  sales: number;
+  rating: number; // 0-5
+  reviewCount: number;
+  completionRate: number; // % moyen de complétion
+  
+  // État
+  isActive: boolean;
+  isFeatured: boolean;
+  
+  // Timestamps
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+// Chapitre de formation
+export interface CourseChapter {
+  id: string;
+  courseId: string;
+  order: number;
+  title: string;
+  description?: string;
+  duration: CourseDuration;
+  
+  // Leçons/vidéos
+  lessons: CourseLesson[];
+  
+  // Quiz (optionnel)
+  quizId?: string;
+}
+
+// Leçon vidéo
+export interface CourseLesson {
+  id: string;
+  chapterId: string;
+  order: number;
+  title: string;
+  description?: string;
+  videoUrl: string;
+  duration: CourseDuration;
+  
+  // Preview gratuit ?
+  isFree: boolean;
+  
+  // Ressources attachées
+  attachments?: {
+    name: string;
+    url: string;
+    type: 'pdf' | 'doc' | 'code' | 'other';
+  }[];
+}
+
+// Ressources de cours
+export interface CourseResource {
+  id: string;
+  courseId: string;
+  name: string;
+  type: 'pdf' | 'code' | 'document' | 'other';
+  url: string;
+  size: number; // MB
+}
+
+// Quiz
+export interface CourseQuiz {
+  id: string;
+  chapterId: string;
+  courseId: string;
+  title: string;
+  passingScore: number; // % requis pour passer
+  questions: QuizQuestion[];
+}
+
+export interface QuizQuestion {
+  id: string;
+  question: string;
+  type: 'multiple-choice' | 'true-false';
+  options: string[];
+  correctAnswer: number; // Index de la bonne réponse
+  explanation?: string;
+}
+
+// Achat d'un produit numérique
+export interface DigitalPurchase {
+  id: string;
+  clientId: string;
+  fournisseurId: string;
+  productId: string;
+  productType: DigitalProductType;
+  productTitle: string;
+  
+  // Prix payé
+  pricePaid: number;
+  currency: SupportedCurrency;
+  
+  // Paiement
+  paymentMethod: string;
+  paymentStatus: 'pending' | 'completed' | 'failed' | 'refunded';
+  transactionId: string;
+  
+  // Accès
+  accessGranted: boolean;
+  accessExpiresAt?: Date; // Si accès temporaire
+  
+  // Download (pour ebooks)
+  downloadCount?: number;
+  maxDownloads?: number; // Limite de téléchargements
+  
+  // Timestamps
+  purchasedAt: Date;
+}
+
+// Progression dans une formation
+export interface CourseProgress {
+  id: string;
+  clientId: string;
+  courseId: string;
+  purchaseId: string;
+  
+  // Progression
+  completedLessons: string[]; // IDs des leçons terminées
+  currentLessonId?: string;
+  progressPercentage: number; // 0-100
+  
+  // Quiz
+  quizScores: {
+    quizId: string;
+    score: number;
+    passed: boolean;
+    attempts: number;
+  }[];
+  
+  // Certificat
+  certificateIssued: boolean;
+  certificateUrl?: string;
+  certificateIssuedAt?: Date;
+  
+  // Stats
+  totalWatchTime: number; // minutes
+  lastAccessedAt: Date;
+  startedAt: Date;
+  completedAt?: Date;
+}
+
+// Review d'un produit numérique
+export interface DigitalProductReview {
+  id: string;
+  clientId: string;
+  clientName: string;
+  productId: string;
+  productType: DigitalProductType;
+  
+  rating: number; // 1-5
+  title?: string;
+  comment: string;
+  
+  // Vérification achat
+  verifiedPurchase: boolean;
+  purchaseId: string;
+  
+  // Modération
+  isApproved: boolean;
+  
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+// Commission sur vente digitale
+export interface DigitalSaleCommission {
+  id: string;
+  saleId: string;
+  productId: string;
+  productType: DigitalProductType;
+  
+  // Montants
+  saleAmount: number;
+  platformFee: number; // Commission plateforme (ex: 15%)
+  fournisseurEarning: number; // 85%
+  
+  // Marketiste (si code promo utilisé)
+  marketisteId?: string;
+  marketisteCommission?: number; // Ex: 5% du total
+  
+  currency: SupportedCurrency;
+  createdAt: Date;
+}

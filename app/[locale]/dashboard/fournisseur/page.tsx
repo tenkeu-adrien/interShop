@@ -3,7 +3,7 @@
 import { useAuthStore } from '@/store/authStore';
 import { useState, useEffect } from 'react';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
-import { Package, DollarSign, ShoppingBag, TrendingUp, Plus, UtensilsCrossed, Hotel, Heart, Shield, Loader2 } from 'lucide-react';
+import { Package, DollarSign, ShoppingBag, TrendingUp, Plus, UtensilsCrossed, Hotel, Heart, Shield, Loader2, Book, GraduationCap } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { AccountTabs } from '@/components/account/AccountTabs';
@@ -173,6 +173,20 @@ function FournisseurDashboardContent() {
             >
               <span>{tFournisseur('dating_profiles')}</span>
               <Heart size={20} />
+            </Link>
+            <Link
+              href="/dashboard/fournisseur/ebooks"
+              className="flex items-center justify-between p-3 border rounded-lg hover:bg-green-50 transition-colors text-green-600"
+            >
+              <span>Mes E-books</span>
+              <Book size={20} />
+            </Link>
+            <Link
+              href="/dashboard/fournisseur/courses"
+              className="flex items-center justify-between p-3 border rounded-lg hover:bg-green-50 transition-colors text-green-600"
+            >
+              <span>Mes Formations</span>
+              <GraduationCap size={20} />
             </Link>
             <Link
               href="/dashboard/fournisseur/add-listing"

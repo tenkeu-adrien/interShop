@@ -239,6 +239,229 @@ async function seedMarketingCodes(count: number = 10, userIds: string[]) {
   return codeIds;
 }
 
+async function seedEbooks(count: number = 15, fournisseurIds: string[] = []) {
+  log(`\n📚 Génération de ${count} e-books...`, 'blue');
+  
+  const ebookIds: string[] = [];
+  
+  const categories = ['Business', 'Technology', 'Marketing', 'Development', 'Design', 'Finance', 'Entrepreneurship'];
+  const languages = ['fr', 'en'];
+  const formats: Array<'pdf' | 'epub' | 'mobi'> = ['pdf', 'epub', 'mobi'];
+  
+  const titles = [
+    'Le Guide Complet du Marketing Digital',
+    'JavaScript: De Zéro à Expert',
+    'L\'Art de la Négociation en Affaires',
+    'Python pour la Data Science',
+    'Design Thinking et Innovation',
+    'Finance Personnelle: Investir Intelligemment',
+    'React & Next.js: Applications Modernes',
+    'Leadership et Gestion d\'Équipe',
+    'E-commerce: Stratégies Gagnantes',
+    'Blockchain et Cryptomonnaies',
+    'UI/UX Design: Principes Essentiels',
+    'Marketing sur les Réseaux Sociaux',
+    'Intelligence Artificielle Expliquée',
+    'Stratégies de Croissance pour Startups',
+    'SEO et Content Marketing'
+  ];
+  
+  for (let i = 0; i < Math.min(count, titles.length); i++) {
+    try {
+      const fournisseurId = fournisseurIds.length > 0
+        ? fournisseurIds[Math.floor(Math.random() * fournisseurIds.length)]
+        : `fournisseur_${i}`;
+      
+      const selectedFormats = formats.slice(0, Math.floor(Math.random() * 2) + 1);
+      const fileUrls: any = {};
+      selectedFormats.forEach(format => {
+        fileUrls[format] = `https://storage.example.com/ebooks/${i}/${format}`;
+      });
+      
+      const ebook = {
+        fournisseurId,
+        fournisseurName: `Éditeur ${i + 1}`,
+        fournisseurVerified: Math.random() > 0.3,
+        title: titles[i],
+        subtitle: `Guide pratique et complet pour ${new Date().getFullYear()}`,
+        description: `Ce livre numérique offre une approche complète et pratique. Découvrez les meilleures stratégies, techniques et outils pour réussir. Idéal pour débutants et professionnels.`,
+        coverImageUrl: `https://picsum.photos/seed/ebook${i}/400/600`,
+        author: `Auteur ${i + 1}`,
+        category: [categories[Math.floor(Math.random() * categories.length)]],
+        language: languages[Math.floor(Math.random() * languages.length)],
+        pages: Math.floor(Math.random() * 300) + 100,
+        publishDate: new Date(2023, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1),
+        isbn: `978-${Math.floor(Math.random() * 10)}${Math.floor(Math.random() * 90000000) + 10000000}`,
+        formats: selectedFormats,
+        fileUrls,
+        fileSize: Math.floor(Math.random() * 50) + 5,
+        priceUSD: Math.floor(Math.random() * 45) + 10, // Prix entre $10 et $55
+        currency: 'USD' as any,
+        previewUrl: Math.random() > 0.5 ? `https://storage.example.com/ebooks/${i}/preview.pdf` : undefined,
+        previewPages: Math.floor(Math.random() * 20) + 10,
+        sales: Math.floor(Math.random() * 500),
+        rating: Math.random() * 2 + 3, // 3.0 - 5.0
+        reviewCount: Math.floor(Math.random() * 100),
+        views: Math.floor(Math.random() * 2000) + 100,
+        isActive: true,
+        isFeatured: Math.random() > 0.7,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+      
+      const docRef = await addDoc(collection(db, 'ebooks'), ebook);
+      ebookIds.push(docRef.id);
+      
+      log(`  ✓ E-book créé: ${ebook.title} ($${ebook.priceUSD})`, 'green');
+    } catch (error) {
+      log(`  ✗ Erreur lors de la création de l'e-book ${i + 1}: ${error}`, 'red');
+    }
+  }
+  
+  log(`✅ ${ebookIds.length} e-books créés avec succès!`, 'green');
+  return ebookIds;
+}
+
+async function seedCourses(count: number = 10, fournisseurIds: string[] = []) {
+  log(`\n🎓 Génération de ${count} formations vidéo...`, 'blue');
+  
+  const courseIds: string[] = [];
+  
+  const categories = ['Programming', 'Web Development', 'Data Science', 'Design', 'Marketing', 'Business'];
+  const levels: Array<'beginner' | 'intermediate' | 'advanced' | 'all-levels'> = ['beginner', 'intermediate', 'advanced', 'all-levels'];
+  const languages = ['fr', 'en'];
+  
+  const titles = [
+    'Maîtrisez React et Next.js',
+    'Python pour l\'Intelligence Artificielle',
+    'Marketing Digital: Stratégies Avancées',
+    'UI/UX Design Professionnel',
+    'Node.js et API REST',
+    'Data Science avec Python',
+    'E-commerce: De l\'Idée au Lancement',
+    'TypeScript: Développement Moderne',
+    'SEO et Growth Hacking',
+    'Flutter: Applications Mobiles Cross-Platform'
+  ];
+  
+  for (let i = 0; i < Math.min(count, titles.length); i++) {
+    try {
+      const fournisseurId = fournisseurIds.length > 0
+        ? fournisseurIds[Math.floor(Math.random() * fournisseurIds.length)]
+        : `fournisseur_${i}`;
+      
+      const chaptersCount = Math.floor(Math.random() * 5) + 3; // 3-7 chapitres
+      const videosPerChapter = Math.floor(Math.random() * 4) + 3; // 3-6 vidéos par chapitre
+      const videosCount = chaptersCount * videosPerChapter;
+      const totalMinutes = videosCount * (Math.floor(Math.random() * 15) + 5); // 5-20 min par vidéo
+      
+      const course = {
+        fournisseurId,
+        fournisseurName: `Instructeur ${i + 1}`,
+        fournisseurVerified: Math.random() > 0.3,
+        title: titles[i],
+        subtitle: `Formation complète et pratique`,
+        description: `Une formation complète pour maîtriser les concepts essentiels et avancés. Avec des projets pratiques, des quiz et un certificat de complétion.`,
+        thumbnailUrl: `https://picsum.photos/seed/course${i}/800/450`,
+        trailerUrl: Math.random() > 0.5 ? `https://storage.example.com/courses/${i}/trailer.mp4` : undefined,
+        category: [categories[Math.floor(Math.random() * categories.length)]],
+        language: languages[Math.floor(Math.random() * languages.length)],
+        level: levels[Math.floor(Math.random() * levels.length)],
+        chaptersCount,
+        videosCount,
+        totalDuration: {
+          hours: Math.floor(totalMinutes / 60),
+          minutes: totalMinutes % 60
+        },
+        chapterIds: Array.from({ length: chaptersCount }, (_, idx) => `chapter_${i}_${idx}`),
+        hasQuizzes: Math.random() > 0.4,
+        hasCertificate: Math.random() > 0.3,
+        hasDownloadableResources: Math.random() > 0.5,
+        priceUSD: Math.floor(Math.random() * 90) + 30, // Prix entre $30 et $120
+        currency: 'USD' as any,
+        learningObjectives: [
+          'Maîtriser les concepts fondamentaux',
+          'Développer des projets réels',
+          'Comprendre les meilleures pratiques',
+          'Obtenir une certification reconnue'
+        ],
+        requirements: ['Bases en programmation', 'Un ordinateur avec accès internet'],
+        targetAudience: ['Développeurs débutants', 'Professionnels en reconversion', 'Étudiants'],
+        enrolledStudents: Math.floor(Math.random() * 2000) + 100,
+        sales: Math.floor(Math.random() * 2000) + 100,
+        rating: Math.random() * 1.5 + 3.5, // 3.5 - 5.0
+        reviewCount: Math.floor(Math.random() * 300),
+        completionRate: Math.floor(Math.random() * 40) + 50, // 50-90%
+        isActive: true,
+        isFeatured: Math.random() > 0.7,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      };
+      
+      const docRef = await addDoc(collection(db, 'videoCourses'), course);
+      courseIds.push(docRef.id);
+      
+      // Créer les chapitres pour cette formation
+      await seedChaptersForCourse(docRef.id, chaptersCount, videosPerChapter);
+      
+      log(`  ✓ Formation créée: ${course.title} ($${course.priceUSD}) - ${course.videosCount} leçons`, 'green');
+    } catch (error) {
+      log(`  ✗ Erreur lors de la création de la formation ${i + 1}: ${error}`, 'red');
+    }
+  }
+  
+  log(`✅ ${courseIds.length} formations créées avec succès!`, 'green');
+  return courseIds;
+}
+
+async function seedChaptersForCourse(courseId: string, chaptersCount: number, videosPerChapter: number) {
+  for (let i = 0; i < chaptersCount; i++) {
+    const lessons = [];
+    let chapterDurationMinutes = 0;
+    
+    for (let j = 0; j < videosPerChapter; j++) {
+      const lessonMinutes = Math.floor(Math.random() * 15) + 5; // 5-20 min
+      chapterDurationMinutes += lessonMinutes;
+      
+      lessons.push({
+        id: `lesson_${i}_${j}`,
+        chapterId: `chapter_${i}`,
+        order: j + 1,
+        title: `Leçon ${j + 1}: Partie pratique`,
+        description: `Dans cette leçon, nous allons explorer...`,
+        videoUrl: `https://storage.example.com/courses/${courseId}/chapter${i}/lesson${j}.mp4`,
+        duration: {
+          hours: 0,
+          minutes: lessonMinutes
+        },
+        isFree: i === 0 && j < 2, // 2 premières leçons du 1er chapitre gratuites
+        attachments: Math.random() > 0.6 ? [
+          {
+            name: 'Code source',
+            url: `https://storage.example.com/courses/${courseId}/resources/code${j}.zip`,
+            type: 'code' as any
+          }
+        ] : undefined
+      });
+    }
+    
+    const chapter = {
+      courseId,
+      order: i + 1,
+      title: `Chapitre ${i + 1}: Introduction`,
+      description: `Ce chapitre couvre les bases essentielles`,
+      duration: {
+        hours: Math.floor(chapterDurationMinutes / 60),
+        minutes: chapterDurationMinutes % 60
+      },
+      lessons,
+      quizId: Math.random() > 0.5 ? `quiz_${i}` : undefined
+    };
+    
+    await addDoc(collection(db, 'courseChapters'), chapter);
+  }
+}
+
 async function main() {
   log('\n🚀 Démarrage du seeding de Firebase Firestore...', 'cyan');
   log('================================================\n', 'cyan');
@@ -260,6 +483,12 @@ async function main() {
     // 5. Créer les codes marketing
     const codeIds = await seedMarketingCodes(10, userIds);
     
+    // 6. Créer les e-books
+    const ebookIds = await seedEbooks(15, fournisseurIds);
+    
+    // 7. Créer les formations vidéo
+    const courseIds = await seedCourses(10, fournisseurIds);
+    
     // Résumé
     log('\n================================================', 'cyan');
     log('✨ SEEDING TERMINÉ AVEC SUCCÈS! ✨', 'cyan');
@@ -271,6 +500,8 @@ async function main() {
     log(`  • ${orderIds.length} commandes`, 'yellow');
     log(`  • ${reviewIds.length} avis`, 'yellow');
     log(`  • ${codeIds.length} codes marketing`, 'yellow');
+    log(`  • ${ebookIds.length} e-books 📚`, 'yellow');
+    log(`  • ${courseIds.length} formations vidéo 🎓`, 'yellow');
     log('\n✅ Toutes les données ont été insérées dans Firebase!\n', 'green');
     
   } catch (error) {

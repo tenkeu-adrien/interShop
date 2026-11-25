@@ -129,6 +129,8 @@ export default function HomePage() {
     { href: '/restaurants', label: tNav('restaurants') },
     { href: '/hotels', label: tNav('hotels') },
     { href: '/dating', label: tNav('dating') },
+    { href: '/ebooks', label: tNav('ebooks') },
+    { href: '/courses', label: tNav('courses') },
   ];
 
   const filters: { id: Filter; label: string; icon: typeof Heart; color: string }[] = [
