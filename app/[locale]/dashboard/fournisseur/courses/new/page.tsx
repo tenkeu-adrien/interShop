@@ -25,6 +25,7 @@ export default function NewCoursePage() {
     duration: { hours: 0, minutes: 0 },
     priceUSD: 0,
     thumbnailUrl: '',
+    bannerUrl: '', // NOUVELLE
     totalLessons: 0,
   });
 
@@ -292,7 +293,7 @@ export default function NewCoursePage() {
 
           {/* Thumbnail URL */}
           <div className="mb-4">
-            <label className="block text-sm font-medium mb-1">URL de la miniature *</label>
+            <label className="block text-sm font-medium mb-1">URL de la miniature (carrée) *</label>
             <input
               type="url"
               required
@@ -301,6 +302,21 @@ export default function NewCoursePage() {
               className="w-full px-3 py-2 border rounded-lg text-sm"
               placeholder="https://example.com/thumbnail.jpg"
             />
+            <p className="text-xs text-gray-500 mt-1">Format carré ou portrait (ex: 500x500px)</p>
+          </div>
+
+          {/* Banner URL - NOUVEAU */}
+          <div className="mb-4">
+            <label className="block text-sm font-medium mb-1">URL de la bannière (horizontale) *</label>
+            <input
+              type="url"
+              required
+              value={formData.bannerUrl}
+              onChange={(e) => setFormData({ ...formData, bannerUrl: e.target.value })}
+              className="w-full px-3 py-2 border rounded-lg text-sm"
+              placeholder="https://example.com/banner.jpg"
+            />
+            <p className="text-xs text-gray-500 mt-1">Format 16:9 recommandé (ex: 1920x1080px). Visible sur la page de cours.</p>
           </div>
 
           {/* Submit */}

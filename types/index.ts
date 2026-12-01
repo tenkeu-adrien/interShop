@@ -933,7 +933,8 @@ export interface VideoCourse {
   title: string;
   subtitle?: string;
   description: string;
-  thumbnailUrl: string;
+  thumbnailUrl: string; // Miniature (carrée ou portrait)
+  bannerUrl: string; // Bannière horizontale (16:9 ou similaire) - NOUVELLE
   trailerUrl?: string; // Vidéo de présentation gratuite
   
   // Détails

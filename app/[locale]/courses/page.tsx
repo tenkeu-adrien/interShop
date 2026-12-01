@@ -64,43 +64,43 @@ export default function CoursesPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header */}
-      <div className="bg-gradient-to-r from-green-600 to-green-700 text-white py-8">
+      <div className="bg-gradient-to-r from-green-600 to-green-700 text-white py-6">
         <div className="container mx-auto px-4">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-green-100 hover:text-white mb-3 text-sm"
+            className="inline-flex items-center gap-2 text-green-100 hover:text-white mb-2 text-xs"
           >
-            <ArrowLeft size={16} />
+            <ArrowLeft size={14} />
             Retour à l'accueil
           </Link>
-          <h1 className="text-2xl font-bold mb-1">{t('title')}</h1>
-          <p className="text-sm text-green-100">{t('subtitle')}</p>
+          <h1 className="text-lg font-bold mb-1">{t('title')}</h1>
+          <p className="text-xs text-green-100">{t('subtitle')}</p>
         </div>
       </div>
 
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-6">
         {/* Search & Filters */}
-        <div className="bg-white rounded-lg shadow-sm p-6 mb-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="bg-white rounded-lg shadow-sm p-4 mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {/* Search */}
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
               <input
                 type="text"
                 placeholder={t('search')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm"
               />
             </div>
 
             {/* Category Filter */}
             <div className="relative">
-              <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+              <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 appearance-none"
+                className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 appearance-none text-sm"
               >
                 <option value="">{t('filter_by_category')}</option>
                 <option value="Programming">Programming</option>
@@ -113,11 +113,11 @@ export default function CoursesPage() {
 
             {/* Level Filter */}
             <div className="relative">
-              <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+              <Filter className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={16} />
               <select
                 value={selectedLevel}
                 onChange={(e) => setSelectedLevel(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 appearance-none"
+                className="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 appearance-none text-sm"
               >
                 <option value="">{t('filter_by_level')}</option>
                 <option value="beginner">{t('level_beginner')}</option>
@@ -131,35 +131,35 @@ export default function CoursesPage() {
 
         {/* Loading */}
         {loading && (
-          <div className="flex justify-center items-center py-20">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div>
+          <div className="flex justify-center items-center py-16">
+            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-green-600"></div>
           </div>
         )}
 
         {/* Empty State */}
         {!loading && filteredCourses.length === 0 && (
-          <div className="text-center py-16">
-            <GraduationCap className="mx-auto text-gray-400 mb-3" size={48} />
-            <h3 className="text-lg font-semibold text-gray-700 mb-2">{t('no_courses')}</h3>
-            <p className="text-sm text-gray-500">{tCommon('no_results')}</p>
+          <div className="text-center py-12">
+            <GraduationCap className="mx-auto text-gray-400 mb-2" size={40} />
+            <h3 className="text-base font-semibold text-gray-700 mb-1">{t('no_courses')}</h3>
+            <p className="text-xs text-gray-500">{tCommon('no_results')}</p>
           </div>
         )}
 
-        {/* Courses Grid */}
+        {/* Courses Grid - Format Bannière (1 colonne, large) */}
         {!loading && filteredCourses.length > 0 && (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 gap-4">
               {filteredCourses.map((course) => (
                 <Link
                   key={course.id}
                   href={`/courses/${course.id}`}
-                  className="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow overflow-hidden group"
+                  className="bg-white rounded-lg shadow-sm hover:shadow-lg transition-shadow overflow-hidden group flex flex-col md:flex-row"
                 >
-                  {/* Thumbnail */}
-                  <div className="relative h-48 bg-gray-200">
-                    {course.thumbnailUrl ? (
+                  {/* Bannière horizontale */}
+                  <div className="relative w-full md:w-2/5 h-48 md:h-auto bg-gray-200 overflow-hidden">
+                    {course.bannerUrl || course.thumbnailUrl ? (
                       <Image
-                        src={course.thumbnailUrl}
+                        src={course.bannerUrl || course.thumbnailUrl}
                         alt={course.title}
                         fill
                         className="object-cover group-hover:scale-105 transition-transform duration-300"
@@ -171,65 +171,89 @@ export default function CoursesPage() {
                     )}
                     
                     {/* Play Icon Overlay */}
-                    <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all">
-                      <Play size={48} className="text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all">
+                      <div className="bg-white rounded-full p-3 opacity-0 group-hover:opacity-100 transition-opacity transform group-hover:scale-110">
+                        <Play size={24} className="text-green-600 fill-current" />
+                      </div>
                     </div>
 
                     {/* Featured Badge */}
                     {course.isFeatured && (
-                      <div className="absolute top-2 right-2 bg-yellow-500 text-white px-2 py-1 rounded text-xs font-semibold">
+                      <div className="absolute top-2 left-2 bg-yellow-500 text-white px-2 py-1 rounded-full text-xs font-semibold flex items-center gap-1">
+                        <Star size={12} className="fill-current" />
                         {t('featured')}
                       </div>
                     )}
+
+                    {/* Duration Badge */}
+                    <div className="absolute bottom-2 right-2 bg-black/70 text-white px-2 py-1 rounded-lg text-xs font-medium backdrop-blur-sm">
+                      <Clock size={12} className="inline mr-1" />
+                      {formatDuration(course.totalDuration)}
+                    </div>
                   </div>
 
-                  {/* Content */}
-                  <div className="p-3">
-                    <h3 className="text-sm font-semibold text-gray-900 mb-2 line-clamp-2 group-hover:text-green-600 transition-colors">
-                      {course.title}
-                    </h3>
-                    
-                    <p className="text-xs text-gray-600 mb-2">
-                      {t('by_instructor', { instructor: course.fournisseurName })}
-                    </p>
+                  {/* Contenu */}
+                  <div className="flex-1 p-4">
+                    <div className="flex items-start justify-between gap-3 mb-2">
+                      <div className="flex-1">
+                        <h2 className="text-base font-bold text-gray-900 mb-1 group-hover:text-green-600 transition-colors line-clamp-2">
+                          {course.title}
+                        </h2>
+                        <p className="text-xs text-gray-600 mb-2 line-clamp-2">{course.description}</p>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-xl font-bold text-green-600">
+                          ${course.priceUSD}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Instructor */}
+                    <div className="flex items-center gap-2 text-xs text-gray-700 mb-3">
+                      <GraduationCap size={14} className="text-green-600" />
+                      <span>Par <span className="font-medium">{course.fournisseurName}</span></span>
+                      {course.fournisseurVerified && (
+                        <span className="text-green-600" title="Vérifié">✓</span>
+                      )}
+                    </div>
 
                     {/* Stats */}
-                    <div className="flex items-center gap-3 text-xs text-gray-500 mb-2">
+                    <div className="flex items-center gap-4 text-xs text-gray-600 mb-3">
                       <div className="flex items-center gap-1">
-                        <Star size={12} className="text-yellow-500 fill-current" />
-                        <span>{typeof course.rating === 'number' ? course.rating.toFixed(1) : course.rating}</span>
+                        <Star size={14} className="text-yellow-500 fill-current" />
+                        <span className="font-semibold">{typeof course.rating === 'number' ? course.rating.toFixed(1) : course.rating}</span>
+                        <span className="text-gray-400">({course.reviewCount})</span>
                       </div>
                       <div className="flex items-center gap-1">
-                        <Users size={12} />
+                        <Users size={14} className="text-gray-400" />
                         <span>{course.enrolledStudents}</span>
                       </div>
                       <div className="flex items-center gap-1">
-                        <Clock size={12} />
-                        <span>{formatDuration(course.totalDuration)}</span>
+                        <Play size={14} className="text-gray-400" />
+                        <span>{course.videosCount} leçons</span>
                       </div>
                     </div>
 
                     {/* Level Badge */}
-                    <div className="mb-2">
-                      <span className="px-2 py-0.5 bg-green-100 text-green-700 text-xs rounded-full">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="px-2 py-0.5 bg-green-100 text-green-700 text-xs rounded-full font-medium">
                         {t(`level_${course.level}`)}
                       </span>
-                    </div>
-
-                    {/* Price */}
-                    <div className="flex items-center justify-between pt-2 border-t">
-                      <div>
-                        {course.priceUSD > 0 ? (
-                          <span className="text-base font-bold text-green-600">
-                            ${course.priceUSD.toFixed(2)}
-                          </span>
-                        ) : (
-                          <span className="text-base font-bold text-green-600">{t('free')}</span>
-                        )}
-                      </div>
-                      <span className="text-xs text-gray-600">
-                        {course.videosCount} {t('lessons')}
-                      </span>
+                      {course.language === 'fr' && (
+                        <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs rounded-full">
+                          🇫🇷 FR
+                        </span>
+                      )}
+                      {course.language === 'en' && (
+                        <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs rounded-full">
+                          🇬🇧 EN
+                        </span>
+                      )}
+                      {course.hasCertificate && (
+                        <span className="px-2 py-0.5 bg-purple-100 text-purple-700 text-xs rounded-full">
+                          📜 Certificat
+                        </span>
+                      )}
                     </div>
                   </div>
                 </Link>
@@ -237,8 +261,8 @@ export default function CoursesPage() {
             </div>
 
             {/* Results Count */}
-            <div className="mt-8 text-center text-gray-600">
-              {filteredCourses.length} {t('no_courses').toLowerCase()}
+            <div className="mt-6 text-center text-xs text-gray-600">
+              {filteredCourses.length} formation{filteredCourses.length > 1 ? 's' : ''} trouvée{filteredCourses.length > 1 ? 's' : ''}
             </div>
           </>
         )}

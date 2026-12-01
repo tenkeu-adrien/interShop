@@ -190,6 +190,7 @@ async function seedCourses(count: number = 10, fournisseurIds: string[] = []) {
         subtitle: `Formation complète et pratique avec projets réels`,
         description: `Une formation complète pour maîtriser les concepts essentiels et avancés. Avec plus de ${videosCount} vidéos HD, des projets pratiques, des quiz interactifs et un certificat de complétion reconnu. Accès illimité à vie + mises à jour gratuites.`,
         thumbnailUrl: `https://picsum.photos/seed/course${i}/800/450`,
+        bannerUrl: `https://picsum.photos/seed/coursebanner${i}/1920/1080`,
         trailerUrl: Math.random() > 0.3 ? `https://storage.example.com/courses/${i}/trailer.mp4` : undefined,
         category: [categories[Math.floor(Math.random() * categories.length)], categories[Math.floor(Math.random() * categories.length)]].filter((v, idx, a) => a.indexOf(v) === idx),
         language: languages[Math.floor(Math.random() * languages.length)],
