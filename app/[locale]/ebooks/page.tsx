@@ -117,24 +117,33 @@ export default function EbooksPage() {
           </div>
         )}
 
-        {/* E-books List - Couverture + Titre uniquement */}
+        {/* E-books List - 2 par ligne, Couverture + Titre */}
         {!loading && filteredEbooks.length > 0 && (
           <>
-            <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {filteredEbooks.map((ebook) => (
                 <Link
                   key={ebook.id}
                   href={`/ebooks/${ebook.id}`}
                   className="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow overflow-hidden group block"
                 >
-                  {/* Slider d'images avec titre en bas */}
-                  <ImageSlider
-                    images={ebook.coverImageUrls && ebook.coverImageUrls.length > 0 ? ebook.coverImageUrls : []}
-                    alt={ebook.title}
-                    className="w-full h-64 md:h-80"
-                    showTitle={true}
-                    title={ebook.title}
-                  />
+                  {/* Slider d'images */}
+                  <div className="relative">
+                    <ImageSlider
+                      images={ebook.coverImageUrls && ebook.coverImageUrls.length > 0 ? ebook.coverImageUrls : []}
+                      alt={ebook.title}
+                      className="w-full h-48 md:h-56"
+                      showTitle={false}
+                      title={ebook.title}
+                    />
+                  </div>
+                  
+                  {/* Titre en dessous avec un peu d'espace */}
+                  <div className="p-4">
+                    <h3 className="text-base font-semibold text-gray-900 group-hover:text-green-600 transition-colors line-clamp-2">
+                      {ebook.title}
+                    </h3>
+                  </div>
                 </Link>
               ))}
             </div>

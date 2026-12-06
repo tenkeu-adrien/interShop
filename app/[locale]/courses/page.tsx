@@ -138,24 +138,33 @@ export default function CoursesPage() {
           </div>
         )}
 
-        {/* Courses List - Bannière + Titre uniquement */}
+        {/* Courses List - 2 par ligne, Bannière + Titre */}
         {!loading && filteredCourses.length > 0 && (
           <>
-            <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {filteredCourses.map((course) => (
                 <Link
                   key={course.id}
                   href={`/courses/${course.id}`}
                   className="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow overflow-hidden group block"
                 >
-                  {/* Slider d'images avec titre en bas */}
-                  <ImageSlider
-                    images={course.bannerUrls && course.bannerUrls.length > 0 ? course.bannerUrls : course.thumbnailUrl ? [course.thumbnailUrl] : []}
-                    alt={course.title}
-                    className="w-full h-64 md:h-80"
-                    showTitle={true}
-                    title={course.title}
-                  />
+                  {/* Slider d'images */}
+                  <div className="relative">
+                    <ImageSlider
+                      images={course.bannerUrls && course.bannerUrls.length > 0 ? course.bannerUrls : course.thumbnailUrl ? [course.thumbnailUrl] : []}
+                      alt={course.title}
+                      className="w-full h-48 md:h-56"
+                      showTitle={false}
+                      title={course.title}
+                    />
+                  </div>
+                  
+                  {/* Titre en dessous avec un peu d'espace */}
+                  <div className="p-4">
+                    <h3 className="text-base font-semibold text-gray-900 group-hover:text-green-600 transition-colors line-clamp-2">
+                      {course.title}
+                    </h3>
+                  </div>
                 </Link>
               ))}
             </div>
