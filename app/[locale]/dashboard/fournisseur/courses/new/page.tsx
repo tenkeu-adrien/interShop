@@ -4,8 +4,10 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
 import { useTranslations } from 'next-intl';
-import { ArrowLeft, Upload, Loader2 } from 'lucide-react';
+import { ArrowLeft, Upload, Loader2, X, Image as ImageIcon } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
+import { uploadMultipleImages } from '@/lib/firebase/storage';
 
 export default function NewCoursePage() {
   const router = useRouter();
@@ -14,32 +16,33 @@ export default function NewCoursePage() {
   const tCommon = useTranslations('common');
 
   const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState({
-    title: '',
-    subtitle: '',
-    description: '',
-    instructor: '',
-    category: [] as string[],
-    level: 'all-levels',
-    language: 'fr',
-    duration: { hours: 0, minutes: 0 },
-    priceUSD: 0,
-    thumbnailUrl: '',
-    bannerUrl: '', // NOUVELLE
-    totalLessons: 0,
-  });
+  const [title, setTitle] = useState('');
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [previewUrls, setPreviewUrls] = useState<string[]>([]);
 
-  const categories = ['Technology', 'Business', 'Marketing', 'Design', 'Finance', 'Development', 'Entrepreneurship'];
-  const levels = [
-    { value: 'all-levels', label: 'Tous niveaux' },
-    { value: 'beginner', label: 'Débutant' },
-    { value: 'intermediate', label: 'Intermédiaire' },
-    { value: 'advanced', label: 'Avancé' },
-  ];
-  const languages = [
-    { code: 'fr', name: 'Français' },
-    { code: 'en', name: 'English' },
-  ];
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    // Limiter à 5 images maximum
+    const newFiles = [...selectedFiles, ...files].slice(0, 5);
+    setSelectedFiles(newFiles);
+
+    // Créer les previews
+    const newPreviews = newFiles.map(file => URL.createObjectURL(file));
+    setPreviewUrls(newPreviews);
+  };
+
+  const removeImage = (index: number) => {
+    const newFiles = selectedFiles.filter((_, i) => i !== index);
+    const newPreviews = previewUrls.filter((_, i) => i !== index);
+    
+    // Libérer la mémoire
+    URL.revokeObjectURL(previewUrls[index]);
+    
+    setSelectedFiles(newFiles);
+    setPreviewUrls(newPreviews);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,296 +57,207 @@ export default function NewCoursePage() {
       return;
     }
 
+    if (!title.trim()) {
+      alert('Le titre est obligatoire');
+      return;
+    }
+
+    if (selectedFiles.length === 0) {
+      alert('Veuillez ajouter au moins une bannière');
+      return;
+    }
+
     setLoading(true);
     try {
+      // 1. Upload des images sur Firebase Storage
+      console.log('📤 Upload des images...');
+      const bannerUrls = await uploadMultipleImages(selectedFiles, 'courses/banners');
+      console.log('✅ Images uploadées:', bannerUrls);
+
+      // 2. Créer la formation
       const courseData = {
-        ...formData,
+        title: title.trim(),
+        subtitle: '',
+        description: '',
+        thumbnailUrl: bannerUrls[0], // Première image comme thumbnail
+        bannerUrls: bannerUrls, // Toutes les images pour le slider
+        trailerUrl: '',
+        category: [],
+        language: 'fr',
+        level: 'all-levels',
+        chaptersCount: 0,
+        videosCount: 0,
+        totalDuration: { hours: 0, minutes: 0 },
+        chapterIds: [],
+        hasQuizzes: false,
+        hasCertificate: false,
+        hasDownloadableResources: false,
+        priceUSD: 0,
+        currency: 'USD',
+        learningObjectives: [],
+        requirements: [],
+        targetAudience: [],
+        enrolledStudents: 0,
+        sales: 0,
+        rating: 0,
+        reviewCount: 0,
+        completionRate: 0,
+        isActive: true,
+        isFeatured: false,
         fournisseurId: user.id,
         fournisseurName: user.shopName || user.displayName,
         fournisseurVerified: user.isVerified || false,
-        publishDate: new Date(),
-        curriculum: [],
-        requirements: ['Connexion internet', 'Motivation à apprendre'],
-        whatYouWillLearn: ['Compétences pratiques', 'Connaissances théoriques'],
-        currency: 'USD',
-        enrolledCount: 0,
-        rating: 0,
-        reviewCount: 0,
-        isActive: true,
-        isFeatured: false,
-        hasCertificate: true,
-        lastUpdated: new Date(),
       };
 
+      console.log('📝 Création de la formation...');
       const response = await fetch('/api/mobile/courses', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(courseData),
       });
 
-      if (!response.ok) throw new Error('Erreur création formation');
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Erreur création formation');
+      }
 
+      console.log('✅ Formation créée avec succès !');
       alert('Formation créée avec succès !');
       router.push('/dashboard/fournisseur/courses');
     } catch (error) {
-      console.error('Erreur:', error);
-      alert('Erreur lors de la création de la formation');
+      console.error('❌ Erreur:', error);
+      alert(error instanceof Error ? error.message : 'Erreur lors de la création de la formation');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleCategoryToggle = (cat: string) => {
-    setFormData(prev => ({
-      ...prev,
-      category: prev.category.includes(cat)
-        ? prev.category.filter(c => c !== cat)
-        : [...prev.category, cat]
-    }));
-  };
-
-  // Redirection si pas connecté ou pas fournisseur
-  if (!user) {
-    router.push('/login');
-    return null;
-  }
-
-  if (user.role !== 'fournisseur') {
-    router.push('/dashboard');
-    return null;
-  }
-
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-white border-b">
-        <div className="container mx-auto px-4 py-4">
+    <div className="min-h-screen bg-gray-50 py-8">
+      <div className="container mx-auto px-4 max-w-2xl">
+        {/* Header */}
+        <div className="mb-6">
           <Link
             href="/dashboard/fournisseur/courses"
-            className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900 mb-2"
+            className="inline-flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-4"
           >
-            <ArrowLeft size={16} />
-            Retour à mes formations
+            <ArrowLeft size={20} />
+            Retour aux formations
           </Link>
-          <h1 className="text-xl font-bold">Créer une nouvelle formation</h1>
+          <h1 className="text-2xl font-bold text-gray-900">Nouvelle formation</h1>
+          <p className="text-sm text-gray-600 mt-1">
+            Ajoutez une ou plusieurs bannières et un titre pour votre formation
+          </p>
         </div>
-      </div>
 
-      <div className="container mx-auto px-4 py-8">
-        <form onSubmit={handleSubmit} className="max-w-3xl bg-white rounded-lg shadow p-6">
-          {/* Title */}
-          <div className="mb-4">
-            <label className="block text-sm font-medium mb-1">Titre *</label>
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-sm p-6 space-y-6">
+          {/* Titre */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Titre de la formation *
+            </label>
             <input
               type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Ex: Formation complète React et Next.js"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
               required
-              value={formData.title}
-              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-              className="w-full px-3 py-2 border rounded-lg text-sm"
-              placeholder="Le titre de votre formation"
+              maxLength={200}
             />
+            <p className="text-xs text-gray-500 mt-1">{title.length}/200 caractères</p>
           </div>
 
-          {/* Subtitle */}
-          <div className="mb-4">
-            <label className="block text-sm font-medium mb-1">Sous-titre</label>
-            <input
-              type="text"
-              value={formData.subtitle}
-              onChange={(e) => setFormData({ ...formData, subtitle: e.target.value })}
-              className="w-full px-3 py-2 border rounded-lg text-sm"
-            />
-          </div>
+          {/* Upload bannières */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Bannières de formation * (1 à 5 images)
+            </label>
+            <p className="text-xs text-gray-600 mb-3">
+              Ajoutez des images attrayantes pour votre formation. Recommandé : 1920x1080px (16:9)
+            </p>
 
-          {/* Description */}
-          <div className="mb-4">
-            <label className="block text-sm font-medium mb-1">Description *</label>
-            <textarea
-              required
-              rows={4}
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full px-3 py-2 border rounded-lg text-sm"
-              placeholder="Décrivez votre formation..."
-            />
-          </div>
-
-          {/* Instructor */}
-          <div className="mb-4">
-            <label className="block text-sm font-medium mb-1">Instructeur *</label>
-            <input
-              type="text"
-              required
-              value={formData.instructor}
-              onChange={(e) => setFormData({ ...formData, instructor: e.target.value })}
-              className="w-full px-3 py-2 border rounded-lg text-sm"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            {/* Language */}
-            <div>
-              <label className="block text-sm font-medium mb-1">Langue *</label>
-              <select
-                value={formData.language}
-                onChange={(e) => setFormData({ ...formData, language: e.target.value })}
-                className="w-full px-3 py-2 border rounded-lg text-sm"
+            {/* Zone d'upload */}
+            <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-green-500 transition-colors">
+              <input
+                type="file"
+                id="banner-upload"
+                accept="image/*"
+                multiple
+                onChange={handleFileSelect}
+                className="hidden"
+                disabled={selectedFiles.length >= 5}
+              />
+              <label
+                htmlFor="banner-upload"
+                className={`cursor-pointer ${selectedFiles.length >= 5 ? 'opacity-50 cursor-not-allowed' : ''}`}
               >
-                {languages.map(lang => (
-                  <option key={lang.code} value={lang.code}>{lang.name}</option>
+                <Upload className="mx-auto text-gray-400 mb-2" size={48} />
+                <p className="text-sm text-gray-600 font-medium">
+                  {selectedFiles.length >= 5 
+                    ? 'Maximum 5 images atteint' 
+                    : 'Cliquez pour ajouter des images'}
+                </p>
+                <p className="text-xs text-gray-500 mt-1">
+                  PNG, JPG, WEBP jusqu'à 10MB
+                </p>
+              </label>
+            </div>
+
+            {/* Preview des images */}
+            {previewUrls.length > 0 && (
+              <div className="mt-4 grid grid-cols-2 md:grid-cols-3 gap-4">
+                {previewUrls.map((url, index) => (
+                  <div key={index} className="relative group">
+                    <div className="relative aspect-video bg-gray-100 rounded-lg overflow-hidden">
+                      <Image
+                        src={url}
+                        alt={`Bannière ${index + 1}`}
+                        fill
+                        className="object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => removeImage(index)}
+                        className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <X size={16} />
+                      </button>
+                    </div>
+                    <p className="text-xs text-center text-gray-600 mt-1">
+                      Image {index + 1}
+                    </p>
+                  </div>
                 ))}
-              </select>
-            </div>
-
-            {/* Level */}
-            <div>
-              <label className="block text-sm font-medium mb-1">Niveau *</label>
-              <select
-                value={formData.level}
-                onChange={(e) => setFormData({ ...formData, level: e.target.value })}
-                className="w-full px-3 py-2 border rounded-lg text-sm"
-              >
-                {levels.map(level => (
-                  <option key={level.value} value={level.value}>{level.label}</option>
-                ))}
-              </select>
-            </div>
+              </div>
+            )}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-            {/* Duration Hours */}
-            <div>
-              <label className="block text-sm font-medium mb-1">Durée (heures) *</label>
-              <input
-                type="number"
-                required
-                min="0"
-                value={formData.duration.hours}
-                onChange={(e) => setFormData({
-                  ...formData,
-                  duration: { ...formData.duration, hours: parseInt(e.target.value) }
-                })}
-                className="w-full px-3 py-2 border rounded-lg text-sm"
-              />
-            </div>
-
-            {/* Duration Minutes */}
-            <div>
-              <label className="block text-sm font-medium mb-1">Minutes</label>
-              <input
-                type="number"
-                min="0"
-                max="59"
-                value={formData.duration.minutes}
-                onChange={(e) => setFormData({
-                  ...formData,
-                  duration: { ...formData.duration, minutes: parseInt(e.target.value) }
-                })}
-                className="w-full px-3 py-2 border rounded-lg text-sm"
-              />
-            </div>
-
-            {/* Total Lessons */}
-            <div>
-              <label className="block text-sm font-medium mb-1">Nb. leçons *</label>
-              <input
-                type="number"
-                required
-                min="1"
-                value={formData.totalLessons}
-                onChange={(e) => setFormData({ ...formData, totalLessons: parseInt(e.target.value) })}
-                className="w-full px-3 py-2 border rounded-lg text-sm"
-              />
-            </div>
-          </div>
-
-          {/* Price */}
-          <div className="mb-4">
-            <label className="block text-sm font-medium mb-1">Prix (USD) *</label>
-            <input
-              type="number"
-              required
-              min="0"
-              step="0.01"
-              value={formData.priceUSD}
-              onChange={(e) => setFormData({ ...formData, priceUSD: parseFloat(e.target.value) })}
-              className="w-full px-3 py-2 border rounded-lg text-sm"
-            />
-          </div>
-
-          {/* Categories */}
-          <div className="mb-4">
-            <label className="block text-sm font-medium mb-2">Catégories *</label>
-            <div className="flex flex-wrap gap-2">
-              {categories.map(cat => (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => handleCategoryToggle(cat)}
-                  className={`px-3 py-1 rounded-full text-sm border transition-colors ${
-                    formData.category.includes(cat)
-                      ? 'bg-green-600 text-white border-green-600'
-                      : 'bg-white text-gray-700 border-gray-300 hover:border-green-600'
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Thumbnail URL */}
-          <div className="mb-4">
-            <label className="block text-sm font-medium mb-1">URL de la miniature (carrée) *</label>
-            <input
-              type="url"
-              required
-              value={formData.thumbnailUrl}
-              onChange={(e) => setFormData({ ...formData, thumbnailUrl: e.target.value })}
-              className="w-full px-3 py-2 border rounded-lg text-sm"
-              placeholder="https://example.com/thumbnail.jpg"
-            />
-            <p className="text-xs text-gray-500 mt-1">Format carré ou portrait (ex: 500x500px)</p>
-          </div>
-
-          {/* Banner URL - NOUVEAU */}
-          <div className="mb-4">
-            <label className="block text-sm font-medium mb-1">URL de la bannière (horizontale) *</label>
-            <input
-              type="url"
-              required
-              value={formData.bannerUrl}
-              onChange={(e) => setFormData({ ...formData, bannerUrl: e.target.value })}
-              className="w-full px-3 py-2 border rounded-lg text-sm"
-              placeholder="https://example.com/banner.jpg"
-            />
-            <p className="text-xs text-gray-500 mt-1">Format 16:9 recommandé (ex: 1920x1080px). Visible sur la page de cours.</p>
-          </div>
-
-          {/* Submit */}
-          <div className="flex gap-3 mt-6">
+          {/* Buttons */}
+          <div className="flex gap-3 pt-4">
+            <button
+              type="button"
+              onClick={() => router.back()}
+              className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+              disabled={loading}
+            >
+              Annuler
+            </button>
             <button
               type="submit"
-              disabled={loading}
-              className="flex-1 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm"
+              disabled={loading || !title.trim() || selectedFiles.length === 0}
+              className="flex-1 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               {loading ? (
                 <>
-                  <Loader2 size={16} className="animate-spin" />
+                  <Loader2 size={20} className="animate-spin" />
                   Création...
                 </>
               ) : (
-                <>
-                  <Upload size={16} />
-                  Créer la formation
-                </>
+                'Créer la formation'
               )}
             </button>
-            <Link
-              href="/dashboard/fournisseur/courses"
-              className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm"
-            >
-              Annuler
-            </Link>
           </div>
         </form>
       </div>

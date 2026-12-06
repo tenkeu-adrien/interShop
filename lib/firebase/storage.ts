@@ -1,285 +1,125 @@
-import { 
-  ref, 
-  uploadBytes, 
-  getDownloadURL, 
-  deleteObject,
-  uploadBytesResumable,
-  UploadTask
-} from 'firebase/storage';
 import { storage } from './config';
-
-export interface UploadProgress {
-  progress: number;
-  url?: string;
-  error?: string;
-}
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
 /**
- * Upload une image vers Firebase Storage
- * @param file - Fichier à uploader
- * @param path - Chemin dans Storage (ex: 'products/images')
- * @param onProgress - Callback pour suivre la progression
- * @returns URL de téléchargement de l'image
+ * Valide un fichier image
  */
-export async function uploadImage(
-  file: File,
-  path: string,
-  onProgress?: (progress: number) => void
-): Promise<string> {
-  // Valider que c'est une image
-  if (!file.type.startsWith('image/')) {
-    throw new Error('Le fichier doit être une image');
+export function validateImageFile(file: File): { valid: boolean; error?: string } {
+  const maxSize = 10 * 1024 * 1024; // 10MB
+  const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+
+  if (!allowedTypes.includes(file.type)) {
+    return { valid: false, error: 'Format non supporté. Utilisez JPG, PNG ou WEBP.' };
   }
 
-  // Valider la taille (max 5MB)
-  const maxSize = 5 * 1024 * 1024; // 5MB
   if (file.size > maxSize) {
-    throw new Error('L\'image ne doit pas dépasser 5MB');
+    return { valid: false, error: 'L\'image est trop grande. Maximum 10MB.' };
   }
 
-  // Créer un nom de fichier unique
-  const timestamp = Date.now();
-  const fileName = `${timestamp}_${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
-  const storageRef = ref(storage, `${path}/${fileName}`);
-
-  // Upload avec suivi de progression
-  const uploadTask = uploadBytesResumable(storageRef, file);
-
-  return new Promise((resolve, reject) => {
-    uploadTask.on(
-      'state_changed',
-      (snapshot) => {
-        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-        if (onProgress) {
-          onProgress(progress);
-        }
-      },
-      (error) => {
-        reject(error);
-      },
-      async () => {
-        const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-        resolve(downloadURL);
-      }
-    );
-  });
+  return { valid: true };
 }
 
 /**
- * Upload une vidéo vers Firebase Storage
- * @param file - Fichier vidéo à uploader
- * @param path - Chemin dans Storage (ex: 'products/videos')
- * @param onProgress - Callback pour suivre la progression
- * @returns URL de téléchargement de la vidéo
+ * Valide un fichier vidéo
  */
-export async function uploadVideo(
-  file: File,
-  path: string,
-  onProgress?: (progress: number) => void
-): Promise<string> {
-  // Valider que c'est une vidéo
-  if (!file.type.startsWith('video/')) {
-    throw new Error('Le fichier doit être une vidéo');
+export function validateVideoFile(file: File): { valid: boolean; error?: string } {
+  const maxSize = 100 * 1024 * 1024; // 100MB
+  const allowedTypes = ['video/mp4', 'video/webm', 'video/ogg'];
+
+  if (!allowedTypes.includes(file.type)) {
+    return { valid: false, error: 'Format non supporté. Utilisez MP4, WEBM ou OGG.' };
   }
 
-  // Valider la taille (max 50MB)
-  const maxSize = 50 * 1024 * 1024; // 50MB
   if (file.size > maxSize) {
-    throw new Error('La vidéo ne doit pas dépasser 50MB');
+    return { valid: false, error: 'La vidéo est trop grande. Maximum 100MB.' };
   }
 
-  // Créer un nom de fichier unique
-  const timestamp = Date.now();
-  const fileName = `${timestamp}_${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
-  const storageRef = ref(storage, `${path}/${fileName}`);
-
-  // Upload avec suivi de progression
-  const uploadTask = uploadBytesResumable(storageRef, file);
-
-  return new Promise((resolve, reject) => {
-    uploadTask.on(
-      'state_changed',
-      (snapshot) => {
-        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-        if (onProgress) {
-          onProgress(progress);
-        }
-      },
-      (error) => {
-        reject(error);
-      },
-      async () => {
-        const downloadURL = await getDownloadURL(uploadTask.snapshot.ref);
-        resolve(downloadURL);
-      }
-    );
-  });
+  return { valid: true };
 }
 
 /**
- * Upload plusieurs images en parallèle
- * @param files - Liste de fichiers à uploader
- * @param path - Chemin dans Storage
- * @param onProgress - Callback pour suivre la progression globale
- * @returns Liste des URLs de téléchargement
+ * Compresse une image (simulation - retourne le fichier original)
+ * Pour une vraie compression, utiliser browser-image-compression
  */
-export async function uploadMultipleImages(
-  files: File[],
-  path: string,
-  onProgress?: (progress: number) => void
-): Promise<string[]> {
-  const totalFiles = files.length;
-  let completedFiles = 0;
-
-  const uploadPromises = files.map(async (file) => {
-    const url = await uploadImage(file, path, (fileProgress) => {
-      // Calculer la progression globale
-      const globalProgress = ((completedFiles + fileProgress / 100) / totalFiles) * 100;
-      if (onProgress) {
-        onProgress(globalProgress);
-      }
-    });
-    completedFiles++;
-    return url;
-  });
-
-  return Promise.all(uploadPromises);
+export async function compressImage(file: File): Promise<File> {
+  // Pour l'instant, retourne le fichier original
+  // TODO: Implémenter une vraie compression avec browser-image-compression
+  return file;
 }
 
 /**
- * Supprimer un fichier de Firebase Storage
- * @param url - URL du fichier à supprimer
+ * Upload une image sur Firebase Storage
+ * @param file - Le fichier à uploader
+ * @param folder - Le dossier dans Storage ('ebooks', 'courses', etc.)
+ * @returns L'URL de téléchargement de l'image
  */
-export async function deleteFile(url: string): Promise<void> {
+export async function uploadImage(file: File, folder: string): Promise<string> {
   try {
-    // Extraire le chemin du fichier depuis l'URL
-    const fileRef = ref(storage, url);
-    await deleteObject(fileRef);
-  } catch (error) {
-    console.error('Error deleting file:', error);
-    throw error;
-  }
-}
-
-/**
- * Supprimer plusieurs fichiers
- * @param urls - Liste des URLs à supprimer
- */
-export async function deleteMultipleFiles(urls: string[]): Promise<void> {
-  const deletePromises = urls.map((url) => deleteFile(url));
-  await Promise.all(deletePromises);
-}
-
-/**
- * Compresser une image avant l'upload
- * @param file - Fichier image à compresser
- * @param maxWidth - Largeur maximale
- * @param maxHeight - Hauteur maximale
- * @param quality - Qualité de compression (0-1)
- * @returns Fichier compressé
- */
-export async function compressImage(
-  file: File,
-  maxWidth: number = 1920,
-  maxHeight: number = 1080,
-  quality: number = 0.8
-): Promise<File> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
+    // Générer un nom de fichier unique
+    const timestamp = Date.now();
+    const randomString = Math.random().toString(36).substring(2, 15);
+    const fileExtension = file.name.split('.').pop();
+    const fileName = `${timestamp}_${randomString}.${fileExtension}`;
     
-    reader.onload = (event) => {
-      const img = new Image();
-      img.src = event.target?.result as string;
-      
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        let width = img.width;
-        let height = img.height;
-
-        // Calculer les nouvelles dimensions
-        if (width > height) {
-          if (width > maxWidth) {
-            height = (height * maxWidth) / width;
-            width = maxWidth;
-          }
-        } else {
-          if (height > maxHeight) {
-            width = (width * maxHeight) / height;
-            height = maxHeight;
-          }
-        }
-
-        canvas.width = width;
-        canvas.height = height;
-
-        const ctx = canvas.getContext('2d');
-        ctx?.drawImage(img, 0, 0, width, height);
-
-        canvas.toBlob(
-          (blob) => {
-            if (blob) {
-              const compressedFile = new File([blob], file.name, {
-                type: 'image/jpeg',
-                lastModified: Date.now(),
-              });
-              resolve(compressedFile);
-            } else {
-              reject(new Error('Compression failed'));
-            }
-          },
-          'image/jpeg',
-          quality
-        );
-      };
-
-      img.onerror = () => {
-        reject(new Error('Failed to load image'));
-      };
-    };
-
-    reader.onerror = () => {
-      reject(new Error('Failed to read file'));
-    };
-  });
+    // Créer la référence
+    const storageRef = ref(storage, `${folder}/${fileName}`);
+    
+    // Upload le fichier
+    const snapshot = await uploadBytes(storageRef, file);
+    
+    // Récupérer l'URL de téléchargement
+    const downloadURL = await getDownloadURL(snapshot.ref);
+    
+    return downloadURL;
+  } catch (error) {
+    console.error('Erreur lors de l\'upload de l\'image:', error);
+    throw new Error('Échec de l\'upload de l\'image');
+  }
 }
 
 /**
- * Valider un fichier image
- * @param file - Fichier à valider
- * @returns true si valide, sinon lance une erreur
+ * Upload une vidéo sur Firebase Storage
+ * @param file - Le fichier vidéo à uploader
+ * @param folder - Le dossier dans Storage
+ * @returns L'URL de téléchargement de la vidéo
  */
-export function validateImageFile(file: File): boolean {
-  const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
-  
-  if (!validTypes.includes(file.type)) {
-    throw new Error('Format d\'image non supporté. Utilisez JPG, PNG, WEBP ou GIF');
+export async function uploadVideo(file: File, folder: string): Promise<string> {
+  try {
+    // Générer un nom de fichier unique
+    const timestamp = Date.now();
+    const randomString = Math.random().toString(36).substring(2, 15);
+    const fileExtension = file.name.split('.').pop();
+    const fileName = `${timestamp}_${randomString}.${fileExtension}`;
+    
+    // Créer la référence
+    const storageRef = ref(storage, `${folder}/${fileName}`);
+    
+    // Upload le fichier
+    const snapshot = await uploadBytes(storageRef, file);
+    
+    // Récupérer l'URL de téléchargement
+    const downloadURL = await getDownloadURL(snapshot.ref);
+    
+    return downloadURL;
+  } catch (error) {
+    console.error('Erreur lors de l\'upload de la vidéo:', error);
+    throw new Error('Échec de l\'upload de la vidéo');
   }
-
-  const maxSize = 5 * 1024 * 1024; // 5MB
-  if (file.size > maxSize) {
-    throw new Error('L\'image ne doit pas dépasser 5MB');
-  }
-
-  return true;
 }
 
 /**
- * Valider un fichier vidéo
- * @param file - Fichier à valider
- * @returns true si valide, sinon lance une erreur
+ * Upload plusieurs images sur Firebase Storage
+ * @param files - Les fichiers à uploader
+ * @param folder - Le dossier dans Storage
+ * @returns Un tableau d'URLs de téléchargement
  */
-export function validateVideoFile(file: File): boolean {
-  const validTypes = ['video/mp4', 'video/webm', 'video/ogg'];
-  
-  if (!validTypes.includes(file.type)) {
-    throw new Error('Format de vidéo non supporté. Utilisez MP4, WEBM ou OGG');
+export async function uploadMultipleImages(files: File[], folder: string): Promise<string[]> {
+  try {
+    const uploadPromises = files.map(file => uploadImage(file, folder));
+    const urls = await Promise.all(uploadPromises);
+    return urls;
+  } catch (error) {
+    console.error('Erreur lors de l\'upload des images:', error);
+    throw new Error('Échec de l\'upload des images');
   }
-
-  const maxSize = 50 * 1024 * 1024; // 50MB
-  if (file.size > maxSize) {
-    throw new Error('La vidéo ne doit pas dépasser 50MB');
-  }
-
-  return true;
 }

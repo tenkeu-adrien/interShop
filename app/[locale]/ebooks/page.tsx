@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Book, Star, Eye, ShoppingCart, Search, Filter, ArrowLeft } from 'lucide-react';
+import { Book, Search, Filter, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { Ebook } from '@/types';
+import ImageSlider from '@/components/ui/ImageSlider';
 
 export default function EbooksPage() {
   const t = useTranslations('ebooks');
@@ -117,7 +117,7 @@ export default function EbooksPage() {
           </div>
         )}
 
-        {/* E-books List - Banner Format */}
+        {/* E-books List - Couverture + Titre uniquement */}
         {!loading && filteredEbooks.length > 0 && (
           <>
             <div className="space-y-4">
@@ -127,113 +127,14 @@ export default function EbooksPage() {
                   href={`/ebooks/${ebook.id}`}
                   className="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow overflow-hidden group block"
                 >
-                  <div className="flex flex-col md:flex-row">
-                    {/* Cover Image - Banner Style */}
-                    <div className="relative w-full md:w-80 h-48 md:h-auto bg-gray-200 flex-shrink-0">
-                      {ebook.coverImageUrl ? (
-                        <Image
-                          src={ebook.coverImageUrl}
-                          alt={ebook.title}
-                          fill
-                          className="object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                      ) : (
-                        <div className="flex items-center justify-center h-full">
-                          <Book size={48} className="text-gray-400" />
-                        </div>
-                      )}
-                      
-                      {/* Featured Badge */}
-                      {ebook.isFeatured && (
-                        <div className="absolute top-2 right-2 bg-yellow-500 text-white px-2 py-1 rounded text-xs font-semibold">
-                          {t('featured')}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Content */}
-                    <div className="flex-1 p-4">
-                      <div className="flex flex-col h-full">
-                        {/* Title & Author */}
-                        <div className="mb-2">
-                          <h3 className="text-base font-semibold text-gray-900 mb-1 group-hover:text-green-600 transition-colors">
-                            {ebook.title}
-                          </h3>
-                          <p className="text-xs text-gray-600">
-                            {t('by_author', { author: ebook.author })}
-                          </p>
-                        </div>
-
-                        {/* Description */}
-                        {ebook.description && (
-                          <p className="text-xs text-gray-600 mb-3 line-clamp-2">
-                            {ebook.description}
-                          </p>
-                        )}
-
-                        {/* Stats Row */}
-                        <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 mb-3">
-                          <div className="flex items-center gap-1">
-                            <Star size={12} className="text-yellow-500 fill-current" />
-                            <span className="font-medium">{typeof ebook.rating === 'number' ? ebook.rating.toFixed(1) : ebook.rating}</span>
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <Book size={12} />
-                            <span>{ebook.pages} {t('pages')}</span>
-                          </div>
-                          <div className="flex items-center gap-1">
-                            <Eye size={12} />
-                            <span>{ebook.views} {t('views')}</span>
-                          </div>
-                        </div>
-
-                        {/* Categories */}
-                        {ebook.category && ebook.category.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mb-3">
-                            {ebook.category.map((cat, index) => (
-                              <span
-                                key={index}
-                                className="px-2 py-0.5 bg-green-50 text-green-700 rounded text-xs"
-                              >
-                                {cat}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-
-                        {/* Formats */}
-                        {ebook.formats && ebook.formats.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mb-3">
-                            {ebook.formats.map((format, index) => (
-                              <span
-                                key={index}
-                                className="px-2 py-0.5 bg-gray-100 text-gray-700 rounded text-xs font-medium"
-                              >
-                                {format.toUpperCase()}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-
-                        {/* Bottom Row - Price & Action */}
-                        <div className="flex items-center justify-between mt-auto pt-2 border-t border-gray-100">
-                          <div>
-                            {ebook.priceUSD > 0 ? (
-                              <span className="text-lg font-bold text-green-600">
-                                ${ebook.priceUSD.toFixed(2)}
-                              </span>
-                            ) : (
-                              <span className="text-lg font-bold text-green-600">{t('free')}</span>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-2 text-xs text-green-600 font-medium">
-                            <span>{t('view_details')}</span>
-                            <ShoppingCart size={14} className="group-hover:translate-x-1 transition-transform" />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  {/* Slider d'images avec titre en bas */}
+                  <ImageSlider
+                    images={ebook.coverImageUrls && ebook.coverImageUrls.length > 0 ? ebook.coverImageUrls : []}
+                    alt={ebook.title}
+                    className="w-full h-64 md:h-80"
+                    showTitle={true}
+                    title={ebook.title}
+                  />
                 </Link>
               ))}
             </div>

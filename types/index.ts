@@ -880,7 +880,7 @@ export interface Ebook {
   title: string;
   subtitle?: string;
   description: string;
-  coverImageUrl: string;
+  coverImageUrls: string[]; // Plusieurs images de couverture (slider)
   author: string; // Auteur du livre
   
   // Détails
@@ -934,7 +934,7 @@ export interface VideoCourse {
   subtitle?: string;
   description: string;
   thumbnailUrl: string; // Miniature (carrée ou portrait)
-  bannerUrl: string; // Bannière horizontale (16:9 ou similaire) - NOUVELLE
+  bannerUrls: string[]; // Plusieurs bannières (slider)
   trailerUrl?: string; // Vidéo de présentation gratuite
   
   // Détails
