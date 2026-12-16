@@ -146,14 +146,19 @@ export default function EbooksPage() {
                     
                     {/* Prix */}
                     <div className="flex items-center gap-2">
-                      {ebook.originalPriceUSD && ebook.originalPriceUSD > ebook.priceUSD && (
-                        <span className="text-sm text-gray-400 line-through">
+                      {ebook.originalPriceUSD && ebook.originalPriceUSD > 0 && (
+                        <span className="text-sm text-gray-500 line-through decoration-2">
                           ${ebook.originalPriceUSD.toFixed(2)}
                         </span>
                       )}
                       <span className="text-lg font-bold text-green-600">
                         ${ebook.priceUSD.toFixed(2)}
                       </span>
+                      {ebook.originalPriceUSD && ebook.originalPriceUSD > ebook.priceUSD && (
+                        <span className="text-xs font-semibold text-red-500 bg-red-50 px-2 py-0.5 rounded">
+                          -{Math.round(((ebook.originalPriceUSD - ebook.priceUSD) / ebook.originalPriceUSD) * 100)}%
+                        </span>
+                      )}
                     </div>
                   </div>
                 </Link>

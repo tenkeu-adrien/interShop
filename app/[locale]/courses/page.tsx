@@ -167,14 +167,19 @@ export default function CoursesPage() {
                     
                     {/* Prix */}
                     <div className="flex items-center gap-2">
-                      {course.originalPriceUSD && course.originalPriceUSD > course.priceUSD && (
-                        <span className="text-sm text-gray-400 line-through">
+                      {course.originalPriceUSD && course.originalPriceUSD > 0 && (
+                        <span className="text-sm text-gray-500 line-through decoration-2">
                           ${course.originalPriceUSD.toFixed(2)}
                         </span>
                       )}
                       <span className="text-lg font-bold text-green-600">
                         ${course.priceUSD.toFixed(2)}
                       </span>
+                      {course.originalPriceUSD && course.originalPriceUSD > course.priceUSD && (
+                        <span className="text-xs font-semibold text-red-500 bg-red-50 px-2 py-0.5 rounded">
+                          -{Math.round(((course.originalPriceUSD - course.priceUSD) / course.originalPriceUSD) * 100)}%
+                        </span>
+                      )}
                     </div>
                   </div>
                 </Link>
