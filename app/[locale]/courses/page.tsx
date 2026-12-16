@@ -161,9 +161,21 @@ export default function CoursesPage() {
                   
                   {/* Titre en dessous avec un peu d'espace */}
                   <div className="p-4">
-                    <h3 className="text-base font-semibold text-gray-900 group-hover:text-green-600 transition-colors line-clamp-2">
+                    <h3 className="text-base font-semibold text-gray-900 group-hover:text-green-600 transition-colors line-clamp-2 mb-2">
                       {course.title}
                     </h3>
+                    
+                    {/* Prix */}
+                    <div className="flex items-center gap-2">
+                      {course.originalPriceUSD && course.originalPriceUSD > course.priceUSD && (
+                        <span className="text-sm text-gray-400 line-through">
+                          ${course.originalPriceUSD.toFixed(2)}
+                        </span>
+                      )}
+                      <span className="text-lg font-bold text-green-600">
+                        ${course.priceUSD.toFixed(2)}
+                      </span>
+                    </div>
                   </div>
                 </Link>
               ))}

@@ -140,9 +140,21 @@ export default function EbooksPage() {
                   
                   {/* Titre en dessous avec un peu d'espace */}
                   <div className="p-4">
-                    <h3 className="text-base font-semibold text-gray-900 group-hover:text-green-600 transition-colors line-clamp-2">
+                    <h3 className="text-base font-semibold text-gray-900 group-hover:text-green-600 transition-colors line-clamp-2 mb-2">
                       {ebook.title}
                     </h3>
+                    
+                    {/* Prix */}
+                    <div className="flex items-center gap-2">
+                      {ebook.originalPriceUSD && ebook.originalPriceUSD > ebook.priceUSD && (
+                        <span className="text-sm text-gray-400 line-through">
+                          ${ebook.originalPriceUSD.toFixed(2)}
+                        </span>
+                      )}
+                      <span className="text-lg font-bold text-green-600">
+                        ${ebook.priceUSD.toFixed(2)}
+                      </span>
+                    </div>
                   </div>
                 </Link>
               ))}

@@ -17,6 +17,8 @@ export default function NewEbookPage() {
 
   const [loading, setLoading] = useState(false);
   const [title, setTitle] = useState('');
+  const [priceUSD, setPriceUSD] = useState<number>(0);
+  const [originalPriceUSD, setOriginalPriceUSD] = useState<number>(0);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
 
@@ -89,7 +91,8 @@ export default function NewEbookPage() {
         formats: [],
         fileUrls: {},
         fileSize: 0,
-        priceUSD: 0,
+        priceUSD: priceUSD,
+        originalPriceUSD: originalPriceUSD > 0 ? originalPriceUSD : undefined,
         currency: 'USD',
         previewUrl: '',
         previewPages: 0,
@@ -163,6 +166,44 @@ export default function NewEbookPage() {
               maxLength={200}
             />
             <p className="text-xs text-gray-500 mt-1">{title.length}/200 caractères</p>
+          </div>
+
+          {/* Prix */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Prix original (barré) */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Prix original (USD)
+              </label>
+              <input
+                type="number"
+                value={originalPriceUSD}
+                onChange={(e) => setOriginalPriceUSD(Number(e.target.value))}
+                placeholder="29"
+                min="0"
+                step="0.01"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+              />
+              <p className="text-xs text-gray-500 mt-1">Prix qui sera barré (optionnel)</p>
+            </div>
+
+            {/* Prix actuel */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Prix actuel (USD) *
+              </label>
+              <input
+                type="number"
+                value={priceUSD}
+                onChange={(e) => setPriceUSD(Number(e.target.value))}
+                placeholder="19"
+                min="0"
+                step="0.01"
+                required
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+              />
+              <p className="text-xs text-gray-500 mt-1">Prix de vente affiché</p>
+            </div>
           </div>
 
           {/* Upload couvertures */}

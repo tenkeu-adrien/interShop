@@ -901,6 +901,7 @@ export interface Ebook {
   
   // Prix
   priceUSD: number;
+  originalPriceUSD?: number; // Prix original (barré si promo)
   currency: SupportedCurrency;
   
   // Preview
@@ -957,6 +958,7 @@ export interface VideoCourse {
   
   // Prix
   priceUSD: number;
+  originalPriceUSD?: number; // Prix original (barré si promo)
   currency: SupportedCurrency;
   
   // Ce que vous apprendrez
