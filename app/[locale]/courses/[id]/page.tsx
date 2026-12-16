@@ -18,6 +18,7 @@ import {
 import Link from 'next/link';
 import Image from 'next/image';
 import { VideoCourse, CourseChapter } from '@/types';
+import { getDisplayOriginalPrice, getDiscountPercentage } from '@/lib/utils/price';
 
 export default function CourseDetailPage() {
   const params = useParams();
@@ -176,8 +177,21 @@ export default function CourseDetailPage() {
                 </div>
                 
                 <div className="p-4">
-                  <div className="text-2xl font-bold text-green-600 mb-3">
-                    {course.priceUSD > 0 ? `$${course.priceUSD.toFixed(2)}` : t('free')}
+                  {/* Prix : barré toujours affiché et toujours supérieur au prix de vente */}
+                  <div className="flex flex-wrap items-center gap-2 mb-3">
+                    {getDisplayOriginalPrice(course.priceUSD, course.originalPriceUSD) > 0 && (
+                      <span className="text-base text-gray-500 line-through decoration-2">
+                        ${getDisplayOriginalPrice(course.priceUSD, course.originalPriceUSD).toFixed(2)}
+                      </span>
+                    )}
+                    <span className="text-2xl font-bold text-green-600">
+                      {course.priceUSD > 0 ? `$${course.priceUSD.toFixed(2)}` : t('free')}
+                    </span>
+                    {getDiscountPercentage(course.priceUSD, course.originalPriceUSD) > 0 && (
+                      <span className="text-xs font-semibold text-red-500 bg-red-50 px-2 py-0.5 rounded">
+                        -{getDiscountPercentage(course.priceUSD, course.originalPriceUSD)}%
+                      </span>
+                    )}
                   </div>
                   
                   <button className="w-full bg-green-600 text-white py-2 text-sm rounded-lg font-semibold hover:bg-green-700 transition-colors mb-2">

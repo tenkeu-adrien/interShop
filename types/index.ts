@@ -132,6 +132,8 @@ export interface Product {
   sku?: string;
   moq: number;
   prices: PriceTier[];
+  /** Prix barré saisi par le fournisseur (même unité que prices[].price). */
+  originalPriceUSD?: number;
   stock: number;
   country: string;
   city?: string;

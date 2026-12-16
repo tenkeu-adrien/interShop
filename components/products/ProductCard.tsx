@@ -6,6 +6,7 @@ import { Product } from '@/types';
 import { Star, ShoppingCart, BadgeCheck } from 'lucide-react';
 import { PriceDisplay } from '@/components/ui/PriceDisplay';
 import ProductOrigin from '@/components/products/ProductOrigin';
+import { getDisplayOriginalPrice, getDiscountPercentage } from '@/lib/utils/price';
 
 interface ProductCardProps {
   product: Product;
@@ -54,11 +55,25 @@ export default function ProductCard({ product }: ProductCardProps) {
 
           <div className="flex items-center justify-between">
             <div>
-              <PriceDisplay 
-                priceUSD={minPrice}
-                currency={product.currency}
-                className="text-orange-600 font-bold text-lg"
-              />
+              <div className="flex flex-wrap items-center gap-1.5">
+                {getDisplayOriginalPrice(minPrice, product.originalPriceUSD) > 0 && (
+                  <PriceDisplay
+                    priceUSD={getDisplayOriginalPrice(minPrice, product.originalPriceUSD)}
+                    currency={product.currency}
+                    className="text-sm text-gray-500 line-through decoration-2"
+                  />
+                )}
+                <PriceDisplay 
+                  priceUSD={minPrice}
+                  currency={product.currency}
+                  className="text-orange-600 font-bold text-lg"
+                />
+                {getDiscountPercentage(minPrice, product.originalPriceUSD) > 0 && (
+                  <span className="text-xs font-semibold text-red-500 bg-red-50 px-2 py-0.5 rounded">
+                    -{getDiscountPercentage(minPrice, product.originalPriceUSD)}%
+                  </span>
+                )}
+              </div>
               <span className="text-gray-500 text-sm ml-1">/ unité</span>
             </div>
             <div className="flex items-center gap-2">

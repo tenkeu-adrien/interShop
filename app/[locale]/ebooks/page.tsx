@@ -6,6 +6,7 @@ import { Book, Search, Filter, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { Ebook } from '@/types';
 import ImageSlider from '@/components/ui/ImageSlider';
+import { getDisplayOriginalPrice, getDiscountPercentage } from '@/lib/utils/price';
 
 export default function EbooksPage() {
   const t = useTranslations('ebooks');
@@ -144,19 +145,19 @@ export default function EbooksPage() {
                       {ebook.title}
                     </h3>
                     
-                    {/* Prix */}
+                    {/* Prix : le prix barré est toujours affiché et toujours supérieur au prix de vente */}
                     <div className="flex items-center gap-2">
-                      {ebook.originalPriceUSD && ebook.originalPriceUSD > 0 && (
+                      {getDisplayOriginalPrice(ebook.priceUSD, ebook.originalPriceUSD) > 0 && (
                         <span className="text-sm text-gray-500 line-through decoration-2">
-                          ${ebook.originalPriceUSD.toFixed(2)}
+                          ${getDisplayOriginalPrice(ebook.priceUSD, ebook.originalPriceUSD).toFixed(2)}
                         </span>
                       )}
                       <span className="text-lg font-bold text-green-600">
                         ${ebook.priceUSD.toFixed(2)}
                       </span>
-                      {ebook.originalPriceUSD && ebook.originalPriceUSD > ebook.priceUSD && (
+                      {getDiscountPercentage(ebook.priceUSD, ebook.originalPriceUSD) > 0 && (
                         <span className="text-xs font-semibold text-red-500 bg-red-50 px-2 py-0.5 rounded">
-                          -{Math.round(((ebook.originalPriceUSD - ebook.priceUSD) / ebook.originalPriceUSD) * 100)}%
+                          -{getDiscountPercentage(ebook.priceUSD, ebook.originalPriceUSD)}%
                         </span>
                       )}
                     </div>

@@ -7,6 +7,7 @@ import { Book, Star, Eye, ShoppingCart, Download, FileText, ArrowLeft } from 'lu
 import Link from 'next/link';
 import Image from 'next/image';
 import { Ebook } from '@/types';
+import { getDisplayOriginalPrice, getDiscountPercentage } from '@/lib/utils/price';
 
 export default function EbookDetailPage() {
   const params = useParams();
@@ -103,14 +104,24 @@ export default function EbookDetailPage() {
                 )}
               </div>
 
-              {/* Price */}
-              <div className="mb-3">
+              {/* Prix : barré toujours affiché et toujours supérieur au prix de vente */}
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                {getDisplayOriginalPrice(ebook.priceUSD, ebook.originalPriceUSD) > 0 && (
+                  <span className="text-base text-gray-500 line-through decoration-2">
+                    ${getDisplayOriginalPrice(ebook.priceUSD, ebook.originalPriceUSD).toFixed(2)}
+                  </span>
+                )}
                 {ebook.priceUSD > 0 ? (
-                  <div className="text-2xl font-bold text-green-600">
+                  <span className="text-2xl font-bold text-green-600">
                     ${ebook.priceUSD.toFixed(2)}
-                  </div>
+                  </span>
                 ) : (
-                  <div className="text-2xl font-bold text-green-600">{t('free')}</div>
+                  <span className="text-2xl font-bold text-green-600">{t('free')}</span>
+                )}
+                {getDiscountPercentage(ebook.priceUSD, ebook.originalPriceUSD) > 0 && (
+                  <span className="text-xs font-semibold text-red-500 bg-red-50 px-2 py-0.5 rounded">
+                    -{getDiscountPercentage(ebook.priceUSD, ebook.originalPriceUSD)}%
+                  </span>
                 )}
               </div>
 

@@ -64,6 +64,21 @@ export default function NewEbookPage() {
       return;
     }
 
+    if (priceUSD <= 0) {
+      alert('Le prix de vente doit être supérieur à 0');
+      return;
+    }
+
+    if (originalPriceUSD <= 0) {
+      alert('Le prix barré est obligatoire');
+      return;
+    }
+
+    if (originalPriceUSD <= priceUSD) {
+      alert('Le prix barré doit être supérieur au prix de vente');
+      return;
+    }
+
     if (selectedFiles.length === 0) {
       alert('Veuillez ajouter au moins une couverture');
       return;
@@ -92,7 +107,7 @@ export default function NewEbookPage() {
         fileUrls: {},
         fileSize: 0,
         priceUSD: priceUSD,
-        originalPriceUSD: originalPriceUSD > 0 ? originalPriceUSD : undefined,
+        originalPriceUSD: originalPriceUSD,
         currency: 'USD',
         previewUrl: '',
         previewPages: 0,
@@ -173,7 +188,7 @@ export default function NewEbookPage() {
             {/* Prix original (barré) */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Prix original (USD)
+                Prix barré / prix original (USD) *
               </label>
               <input
                 type="number"
@@ -182,9 +197,10 @@ export default function NewEbookPage() {
                 placeholder="29"
                 min="0"
                 step="0.01"
+                required
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
               />
-              <p className="text-xs text-gray-500 mt-1">Prix qui sera barré (optionnel)</p>
+              <p className="text-xs text-gray-500 mt-1">Prix barré affiché (doit être supérieur au prix de vente)</p>
             </div>
 
             {/* Prix actuel */}

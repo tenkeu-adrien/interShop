@@ -9,6 +9,7 @@ import { db } from '@/lib/firebase/config';
 import { User, Product } from '@/types';
 import { Store, MapPin, Package, Loader, ArrowLeft, Star } from 'lucide-react';
 import { PriceDisplay } from '@/components/ui/PriceDisplay';
+import { getDisplayOriginalPrice, getDiscountPercentage } from '@/lib/utils/price';
 import { getCurrencyInfo } from '@/lib/constants/currencies';
 import { useTranslations } from 'next-intl';
 
@@ -171,11 +172,25 @@ export default function BoutiqueDetailPage() {
                       <span className="text-sm ml-1">{product.rating.toFixed(1)}</span>
                       <span className="text-xs text-gray-400 ml-1">({product.reviewCount})</span>
                     </div>
-                    <PriceDisplay
-                      priceUSD={product.prices[0]?.price || 0}
-                      currency={product.currency}
-                      className="text-lg font-bold text-green-600"
-                    />
+                    <div className="flex flex-wrap items-center gap-2">
+                      {getDisplayOriginalPrice(product.prices[0]?.price || 0, product.originalPriceUSD) > 0 && (
+                        <PriceDisplay
+                          priceUSD={getDisplayOriginalPrice(product.prices[0]?.price || 0, product.originalPriceUSD)}
+                          currency={product.currency}
+                          className="text-sm text-gray-500 line-through decoration-2"
+                        />
+                      )}
+                      <PriceDisplay
+                        priceUSD={product.prices[0]?.price || 0}
+                        currency={product.currency}
+                        className="text-lg font-bold text-green-600"
+                      />
+                      {getDiscountPercentage(product.prices[0]?.price || 0, product.originalPriceUSD) > 0 && (
+                        <span className="text-xs font-semibold text-red-500 bg-red-50 px-2 py-0.5 rounded">
+                          -{getDiscountPercentage(product.prices[0]?.price || 0, product.originalPriceUSD)}%
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </Link>
               </motion.div>

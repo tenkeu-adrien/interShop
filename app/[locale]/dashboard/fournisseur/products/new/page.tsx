@@ -105,6 +105,8 @@ function NewProductContent() {
   const [priceTiers, setPriceTiers] = useState<PriceTier[]>([
     { minQuantity: 1, price: 0, currency: user?.shopCurrency || 'USD' }
   ]);
+  /** Prix barré affiché sur la carte et la fiche produit (même unité que les paliers). */
+  const [originalPrice, setOriginalPrice] = useState<number>(0);
 
   // Inventory
   const [moq, setMoq] = useState(1);
@@ -310,6 +312,16 @@ function NewProductContent() {
       return;
     }
 
+    if (originalPrice <= 0) {
+      toast.error('Le prix barré est obligatoire');
+      return;
+    }
+
+    if (originalPrice <= priceTiers[0].price) {
+      toast.error('Le prix barré doit être supérieur au prix de vente');
+      return;
+    }
+
     // Validation des moyens de paiement
     if (acceptedPaymentMethods.length === 0) {
       toast.error('Veuillez sélectionner au moins un moyen de paiement');
@@ -473,6 +485,7 @@ function NewProductContent() {
         tags,
         moq,
         prices: priceTiers,
+        originalPriceUSD: originalPrice,
         stock,
         country,
         deliveryTime,
@@ -876,6 +889,26 @@ function NewProductContent() {
                   <div className="flex items-center gap-2 text-sm text-gray-600 bg-blue-50 p-3 rounded-lg">
                     <Info size={16} />
                     <p>Définissez des paliers de prix en fonction de la quantité commandée</p>
+                  </div>
+
+                  {/* Prix barré (promotion) */}
+                  <div className="p-4 border rounded-lg bg-gray-50">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Prix barré / prix original ({shopCurrencyInfo.symbol}) *
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={originalPrice}
+                      onChange={(e) => setOriginalPrice(parseFloat(e.target.value) || 0)}
+                      placeholder="Ex: 150"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                      required
+                    />
+                    <p className="text-xs text-gray-500 mt-1">
+                      Prix affiché barré sur la carte et la fiche produit. Il doit être supérieur au premier prix unitaire.
+                    </p>
                   </div>
 
                   {priceTiers.map((tier, index) => (

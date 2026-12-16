@@ -19,6 +19,7 @@ import { db } from '@/lib/firebase/config';
 import { enrichProductsWithFournisseurVerification } from '@/lib/firebase/products';
 import { Product } from '@/types';
 import { PriceDisplay } from '@/components/ui/PriceDisplay';
+import { getDisplayOriginalPrice, getDiscountPercentage } from '@/lib/utils/price';
 import { ProductGridSkeleton } from '@/components/ui/Skeleton';
 import ProductOrigin from '@/components/products/ProductOrigin';
 import { useTranslations } from 'next-intl';
@@ -217,11 +218,25 @@ export default function HomePage() {
                   )}
                   <div className="flex items-center justify-between gap-2 mt-1 min-w-0">
                     {product.prices?.[0] && (
-                      <PriceDisplay
-                        priceUSD={product.prices[0].price}
-                        currency={product.currency}
-                        className="text-base font-bold text-gray-900 whitespace-nowrap min-w-0"
-                      />
+                      <div className="flex flex-wrap items-center gap-1 min-w-0">
+                        {getDisplayOriginalPrice(product.prices[0].price, product.originalPriceUSD) > 0 && (
+                          <PriceDisplay
+                            priceUSD={getDisplayOriginalPrice(product.prices[0].price, product.originalPriceUSD)}
+                            currency={product.currency}
+                            className="text-xs text-gray-500 line-through decoration-2 whitespace-nowrap"
+                          />
+                        )}
+                        <PriceDisplay
+                          priceUSD={product.prices[0].price}
+                          currency={product.currency}
+                          className="text-base font-bold text-gray-900 whitespace-nowrap min-w-0"
+                        />
+                        {getDiscountPercentage(product.prices[0].price, product.originalPriceUSD) > 0 && (
+                          <span className="text-[10px] font-semibold text-red-500 bg-red-50 px-1 py-0.5 rounded whitespace-nowrap">
+                            -{getDiscountPercentage(product.prices[0].price, product.originalPriceUSD)}%
+                          </span>
+                        )}
+                      </div>
                     )}
                     {product.fournisseurVerified && (
                       <span className="shrink-0 text-[10px] text-green-700 bg-green-50 border border-green-200 px-1.5 py-0.5 rounded flex items-center gap-0.5">

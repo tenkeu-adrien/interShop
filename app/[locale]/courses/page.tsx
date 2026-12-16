@@ -6,6 +6,7 @@ import { Search, Filter, ArrowLeft, GraduationCap } from 'lucide-react';
 import Link from 'next/link';
 import { VideoCourse } from '@/types';
 import ImageSlider from '@/components/ui/ImageSlider';
+import { getDisplayOriginalPrice, getDiscountPercentage } from '@/lib/utils/price';
 
 export default function CoursesPage() {
   const t = useTranslations('courses');
@@ -165,19 +166,19 @@ export default function CoursesPage() {
                       {course.title}
                     </h3>
                     
-                    {/* Prix */}
+                    {/* Prix : le prix barré est toujours affiché et toujours supérieur au prix de vente */}
                     <div className="flex items-center gap-2">
-                      {course.originalPriceUSD && course.originalPriceUSD > 0 && (
+                      {getDisplayOriginalPrice(course.priceUSD, course.originalPriceUSD) > 0 && (
                         <span className="text-sm text-gray-500 line-through decoration-2">
-                          ${course.originalPriceUSD.toFixed(2)}
+                          ${getDisplayOriginalPrice(course.priceUSD, course.originalPriceUSD).toFixed(2)}
                         </span>
                       )}
                       <span className="text-lg font-bold text-green-600">
                         ${course.priceUSD.toFixed(2)}
                       </span>
-                      {course.originalPriceUSD && course.originalPriceUSD > course.priceUSD && (
+                      {getDiscountPercentage(course.priceUSD, course.originalPriceUSD) > 0 && (
                         <span className="text-xs font-semibold text-red-500 bg-red-50 px-2 py-0.5 rounded">
-                          -{Math.round(((course.originalPriceUSD - course.priceUSD) / course.originalPriceUSD) * 100)}%
+                          -{getDiscountPercentage(course.priceUSD, course.originalPriceUSD)}%
                         </span>
                       )}
                     </div>

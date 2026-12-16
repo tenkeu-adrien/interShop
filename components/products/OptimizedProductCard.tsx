@@ -6,6 +6,7 @@ import { Star, Flame, Award, Tag, BadgeCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Product } from '@/types';
 import { PriceDisplay } from '@/components/ui/PriceDisplay';
+import { getDisplayOriginalPrice, getDiscountPercentage } from '@/lib/utils/price';
 
 interface OptimizedProductCardProps {
   product: Product;
@@ -111,13 +112,27 @@ export function OptimizedProductCard({ product, index = 0, variant = 'default' }
           {/* Prix */}
           <div className="flex items-end justify-between gap-2">
             <div className="flex flex-col gap-1 min-w-0">
-              <PriceDisplay 
-                priceUSD={product.prices[0].price}
-                currency={product.currency}
-                className={`text-lg font-bold ${
-                  variant === 'hot' ? 'text-red-600' : 'text-green-600'
-                }`}
-              />
+              <div className="flex flex-wrap items-center gap-1.5">
+                {getDisplayOriginalPrice(product.prices[0].price, product.originalPriceUSD) > 0 && (
+                  <PriceDisplay
+                    priceUSD={getDisplayOriginalPrice(product.prices[0].price, product.originalPriceUSD)}
+                    currency={product.currency}
+                    className="text-xs text-gray-500 line-through decoration-2"
+                  />
+                )}
+                <PriceDisplay 
+                  priceUSD={product.prices[0].price}
+                  currency={product.currency}
+                  className={`text-lg font-bold ${
+                    variant === 'hot' ? 'text-red-600' : 'text-green-600'
+                  }`}
+                />
+                {getDiscountPercentage(product.prices[0].price, product.originalPriceUSD) > 0 && (
+                  <span className="text-[10px] font-semibold text-red-500 bg-red-50 px-1.5 py-0.5 rounded">
+                    -{getDiscountPercentage(product.prices[0].price, product.originalPriceUSD)}%
+                  </span>
+                )}
+              </div>
               <span className="text-xs text-gray-500">
                 MOQ: {product.moq}
               </span>

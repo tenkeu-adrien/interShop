@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { PriceDisplay } from '@/components/ui/PriceDisplay';
+import { getDisplayOriginalPrice, getDiscountPercentage } from '@/lib/utils/price';
 import { ProductChatActions } from '@/components/products/ProductChatActions';
 import { ContactButton } from '@/components/products/ContactButton';
 import { BackButton } from '@/components/ui/BackButton';
@@ -384,12 +385,24 @@ export default function ProductDetailPage() {
               {/* Price */}
               <div className="border-t border-b py-4 mb-4">
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <div className="flex items-baseline gap-2">
+                  <div className="flex flex-wrap items-baseline gap-2">
+                    {getDisplayOriginalPrice(currentPrice.price, product.originalPriceUSD) > 0 && (
+                      <PriceDisplay
+                        priceUSD={getDisplayOriginalPrice(currentPrice.price, product.originalPriceUSD)}
+                        currency={product.currency}
+                        className="text-lg text-gray-500 line-through decoration-2"
+                      />
+                    )}
                     <PriceDisplay 
                       priceUSD={currentPrice.price}
                       currency={product.currency}
                       className="text-4xl font-bold text-green-600"
                     />
+                    {getDiscountPercentage(currentPrice.price, product.originalPriceUSD) > 0 && (
+                      <span className="text-xs font-semibold text-red-500 bg-red-50 px-2 py-0.5 rounded">
+                        -{getDiscountPercentage(currentPrice.price, product.originalPriceUSD)}%
+                      </span>
+                    )}
                     <span className="text-gray-600">{t('products.per_unit')}</span>
                   </div>
                   {product.fournisseurVerified && (
